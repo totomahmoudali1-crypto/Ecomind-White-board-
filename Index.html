@@ -1,0 +1,949 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>EcoMind AI – السبورات التفاعلية الذكية لحماية الكوكب</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#071318',
+              900: '#0b1c24',
+              800: '#0f172a',
+              700: '#162836',
+            },
+            emerald: {
+              450: '#10B981',
+              950: '#064E3B',
+            },
+            cyan: {
+              450: '#06B6D4',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --emerald: #10B981;
+      --forest: #064E3B;
+      --white: #FFFFFF;
+      --navy-deep: #071318;
+      --navy-card: #0F172A;
+      --cyan: #06B6D4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--navy-deep);
+      color: var(--white);
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(6, 182, 212, 0.09) 0%, transparent 45%);
+    }
+
+    /* Hardware-accelerated Glass Cards (Lightweight blur for mobile 60fps) */
+    .eco-panel {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(6, 182, 212, 0.24);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transform: translateZ(0);
+    }
+
+    .eco-card {
+      background: rgba(11, 28, 36, 0.82);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background-color 0.22s ease;
+      will-change: transform;
+    }
+
+    .eco-card:active {
+      transform: scale(0.98);
+    }
+
+    .eco-card.active-card {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(15, 23, 42, 0.95));
+      border-color: #10B981;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.3);
+    }
+
+    /* Smooth Board Transitions */
+    .whiteboard-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .whiteboard-section.active {
+      display: block;
+      animation: boardEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes boardEnter {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Lightweight GPU Animations */
+    @keyframes floatSmooth {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -6px, 0); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes dashStream {
+      to { stroke-dashoffset: -36; }
+    }
+
+    @keyframes laserSweep {
+      0%, 100% { transform: translateY(4px); opacity: 0.3; }
+      50% { transform: translateY(130px); opacity: 1; }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    .animate-float {
+      animation: floatSmooth 3.6s ease-in-out infinite;
+    }
+
+    .animate-spin-slow {
+      animation: spinSlow 28s linear infinite;
+      transform-origin: center;
+    }
+
+    .animate-spin-rev {
+      animation: spinReverse 22s linear infinite;
+      transform-origin: center;
+    }
+
+    .animate-turbine {
+      animation: spinSlow 4s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .flow-dash {
+      stroke-dasharray: 8 6;
+      animation: dashStream 1s linear infinite;
+    }
+
+    .laser-line {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #06B6D4, #10B981, #06B6D4, transparent);
+      box-shadow: 0 0 12px #06B6D4;
+      animation: laserSweep 2.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Touch & Drag Waste Sorting */
+    .waste-chip {
+      touch-action: manipulation;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .waste-chip.selected-chip {
+      border-color: #06B6D4;
+      background: rgba(6, 182, 212, 0.2);
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.5);
+      transform: scale(1.06);
+    }
+
+    .bin-box {
+      min-height: 86px;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .bin-box.drag-over {
+      transform: scale(1.04);
+      border-color: #06B6D4;
+      background: rgba(6, 182, 212, 0.22);
+    }
+
+    /* Before & After Slider */
+    .ba-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1rem;
+      touch-action: pan-y;
+    }
+
+    .ba-top-layer {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 0 0 50%);
+      will-change: clip-path;
+    }
+
+    .ba-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: #06B6D4;
+      box-shadow: 0 0 12px #06B6D4;
+      z-index: 20;
+      cursor: ew-resize;
+      will-change: left;
+    }
+
+    /* Hide scrollbar on mobile horizontal nav */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500 selection:text-white pb-20">
+
+  <!-- STICKY TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 bg-navy-950/95 border-b border-cyan-500/25 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-6 h-6 text-navy-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-black bg-gradient-to-l from-emerald-400 via-cyan-300 to-white bg-clip-text text-transparent">
+                EcoMind AI
+              </h1>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/40 text-emerald-300 font-bold">
+                ٥ سبورات ذكية
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-300 font-tajawal">فكّر بذكاء • عِش بأخضر • أنقذ الغد</p>
+          </div>
+        </div>
+
+        <!-- Prev / Next Board Quick Controls -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="prevBoard()" id="btn-prev" aria-label="السبورة السابقة" class="min-w-[44px] min-h-[44px] px-3 rounded-xl bg-navy-800 hover:bg-navy-700 border border-cyan-500/30 text-cyan-300 font-bold text-xs flex items-center justify-center gap-1 transition disabled:opacity-40">
+            <span>→</span>
+            <span class="hidden sm:inline">السابق</span>
+          </button>
+          <button onclick="nextBoard()" id="btn-next" aria-label="السبورة التالية" class="min-w-[44px] min-h-[44px] px-3 rounded-xl bg-gradient-to-l from-emerald-500 to-cyan-500 text-navy-950 font-black text-xs flex items-center justify-center gap-1 shadow transition disabled:opacity-40">
+            <span class="hidden sm:inline">التالي</span>
+            <span>←</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Whiteboards Quick Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="قائمة السبورات التفاعلية">
+        <button onclick="switchBoard(1)" id="tab-1" class="min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-gradient-to-l from-emerald-500 to-cyan-500 text-navy-950">
+          ١. الكوكب في خطر
+        </button>
+        <button onclick="switchBoard(2)" id="tab-2" class="min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-navy-800 text-slate-200 border border-slate-700">
+          ٢. من التلوث إلى الحلول
+        </button>
+        <button onclick="switchBoard(3)" id="tab-3" class="min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-navy-800 text-slate-200 border border-slate-700">
+          ٣. قوة الذكاء الاصطناعي
+        </button>
+        <button onclick="switchBoard(4)" id="tab-4" class="min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-navy-800 text-slate-200 border border-slate-700">
+          ٤. ابتكار EcoMind AI
+        </button>
+        <button onclick="switchBoard(5)" id="tab-5" class="min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-navy-800 text-slate-200 border border-slate-700">
+          ٥. بناء غدٍ أكثر خضرة
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- السبورة 1: الكوكب في خطر (اكتشف أزمة التلوث البيئي)                 -->
+    <!-- =================================================================== -->
+    <section id="board-1" class="whiteboard-section active space-y-5">
+      <!-- Header Card -->
+      <div class="eco-panel rounded-2xl p-4 sm:p-5 border-r-4 border-r-rose-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold mb-1.5">
+            السبورة ١ • اكتشف أزمة التلوث البيئي
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black text-white">الكوكب في خطر: بؤر التلوث ومسارات انتشاره</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">اضغط على أي نقطة مضيئة على مجسم الكرة الأرضية أو اختر مصدر التلوث لاستكشاف الأسباب والنتائج.</p>
+        </div>
+        <div class="bg-navy-950 px-4 py-2.5 rounded-xl border border-rose-500/30 flex items-center gap-2.5 self-start sm:self-center">
+          <span class="text-2xl">🌍</span>
+          <div>
+            <div class="text-[11px] text-slate-400">حالة النظم البيئية</div>
+            <div class="text-sm font-black text-rose-400">تحت ضغط متزايد</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.5D Interactive Globe & Hotspot Details -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- 2.5D Vector Rotating Globe + Animated Pollution Pathways (7 cols) -->
+        <div class="lg:col-span-7 eco-panel rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="font-bold text-cyan-300">🌐 خريطة التلوث التفاعلية (اضغط على النقاط المتوهجة)</span>
+            <span class="text-rose-300 font-semibold">6 بؤر بيئية</span>
+          </div>
+
+          <!-- Lightweight 2.5D SVG Globe Scene -->
+          <div class="relative rounded-2xl bg-gradient-to-b from-navy-950 via-navy-900 to-navy-950 border border-cyan-500/25 p-3 flex items-center justify-center overflow-hidden">
+            <svg viewBox="0 0 420 290" class="w-full max-w-[440px] h-auto select-none">
+              <defs>
+                <radialGradient id="globeOcean" cx="40%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#0284c7" />
+                  <stop offset="65%" stop-color="#0c4a6e" />
+                  <stop offset="100%" stop-color="#071318" />
+                </radialGradient>
+                <radialGradient id="smogHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="75%" stop-color="#10B981" stop-opacity="0" />
+                  <stop offset="92%" stop-color="#f43f5e" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#f43f5e" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- Outer Orbit Rings -->
+              <ellipse cx="210" cy="145" rx="175" ry="52" fill="none" stroke="#06B6D4" stroke-width="1" stroke-dasharray="5 5" opacity="0.35" transform="rotate(-14 210 145)" />
+              <ellipse cx="210" cy="145" rx="165" ry="44" fill="none" stroke="#f43f5e" stroke-width="1" stroke-dasharray="4 6" opacity="0.35" transform="rotate(16 210 145)" />
+
+              <!-- Polluted Atmosphere Halo -->
+              <circle cx="210" cy="145" r="126" fill="url(#smogHalo)" />
+
+              <!-- Earth Sphere -->
+              <circle cx="210" cy="145" r="106" fill="url(#globeOcean)" stroke="#06B6D4" stroke-width="1.5" stroke-opacity="0.45" />
+
+              <!-- Stylized Continents (2.5D Layered) -->
+              <g opacity="0.88">
+                <path d="M150 92 Q175 78 195 95 T222 115 Q205 135 180 130 T145 112 Z" fill="#10B981" />
+                <path d="M235 88 Q265 82 280 105 T268 142 Q245 148 232 128 Z" fill="#059669" />
+                <path d="M162 155 Q190 148 202 175 T185 215 Q162 210 155 185 Z" fill="#10B981" />
+                <path d="M238 165 Q268 162 276 188 T252 212 Q232 200 238 165 Z" fill="#047857" />
+              </g>
+
+              <!-- Latitude / Longitude Grid Lines -->
+              <ellipse cx="210" cy="145" rx="52" ry="106" fill="none" stroke="#ffffff" stroke-width="0.6" opacity="0.14" />
+              <ellipse cx="210" cy="145" rx="106" ry="38" fill="none" stroke="#ffffff" stroke-width="0.6" opacity="0.14" />
+
+              <!-- Interactive Pollution Hotspots (6 Clickable Nodes) -->
+              <g id="globe-hotspots-layer"></g>
+            </svg>
+          </div>
+
+          <!-- Animated Pollution Pathway Diagram -->
+          <div class="mt-3 bg-navy-950 rounded-xl p-3 border border-cyan-500/25">
+            <div class="flex items-center justify-between text-[11px] font-bold mb-2">
+              <span class="text-cyan-300">🔄 مسار انتقال التلوث في الطبيعة:</span>
+              <span id="pathway-label" class="text-rose-400">تلوث الهواء</span>
+            </div>
+            <svg viewBox="0 0 540 58" class="w-full h-13">
+              <path d="M 135 29 L 205 29" stroke="#f43f5e" stroke-width="2.5" fill="none" class="flow-dash" />
+              <path d="M 335 29 L 405 29" stroke="#06B6D4" stroke-width="2.5" fill="none" class="flow-dash" />
+
+              <rect x="4" y="7" width="132" height="44" rx="10" fill="#1e1b4b" stroke="#f43f5e" stroke-width="1.5" />
+              <text id="p-step-1" x="70" y="34" text-anchor="middle" fill="#fecdd3" font-size="12" font-weight="bold">المصانع والمركبات</text>
+
+              <rect x="204" y="7" width="132" height="44" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
+              <text id="p-step-2" x="270" y="34" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="bold">الغلاف الجوي</text>
+
+              <rect x="404" y="7" width="132" height="44" rx="10" fill="#064E3B" stroke="#10B981" stroke-width="1.5" />
+              <text id="p-step-3" x="470" y="34" text-anchor="middle" fill="#a7f3d0" font-size="12" font-weight="bold">الإنسان والطبيعة</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Hotspot Selector Buttons & Causes/Consequences Card (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <!-- 6 Pollution Types Buttons -->
+          <div class="eco-panel rounded-2xl p-3.5">
+            <div class="text-xs font-bold text-emerald-300 mb-2.5">اختر نوع التلوث لعرض تفاصيله:</div>
+            <div id="pollution-list" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Active Hotspot Details -->
+          <div class="eco-panel rounded-2xl p-4 flex-1 border-t-4 border-t-rose-500 flex flex-col justify-between space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span id="pol-icon" class="text-3xl">🏭</span>
+                <div>
+                  <h3 id="pol-title" class="text-base sm:text-lg font-black text-white">تلوث الهواء</h3>
+                  <p id="pol-sub" class="text-xs text-rose-300 font-bold">المصانع وعوادم السيارات</p>
+                </div>
+              </div>
+              <span id="pol-badge" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/30 text-rose-300 text-[11px] font-extrabold shrink-0">
+                انبعاثات سامة
+              </span>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="bg-navy-950 rounded-xl p-3 border border-amber-500/25">
+                <div class="text-xs font-extrabold text-amber-400 mb-1">🔍 الأسباب الرئيسية:</div>
+                <p id="pol-causes" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+              </div>
+              <div class="bg-navy-950 rounded-xl p-3 border border-rose-500/25">
+                <div class="text-xs font-extrabold text-rose-400 mb-1">⚠️ النتائج والعواقب:</div>
+                <p id="pol-results" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">الموارد المتأثرة:</span>
+              <span id="pol-resources" class="text-cyan-300 font-bold">الهواء • المناخ • الصحة</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Before & After Environmental Slider -->
+      <div class="eco-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-white">⚖️ مقارنة تفاعلية: البيئة قبل التلوث وبعده</h3>
+            <p class="text-xs text-slate-300">اسحب الفاصل يميناً ويساراً لمقارنة النظام البيئي النقي بالبيئة الملوثة.</p>
+          </div>
+          <div class="flex gap-2 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-500/40">يمين: بيئة نقية</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-950 text-rose-300 border border-rose-500/40">يسار: بيئة ملوثة</span>
+          </div>
+        </div>
+
+        <div id="ba-container" class="ba-wrapper h-44 sm:h-52 border border-cyan-500/30">
+          <!-- Left Base Layer: Polluted Environment -->
+          <div class="absolute inset-0 bg-stone-900">
+            <svg viewBox="0 0 800 200" preserveAspectRatio="none" class="w-full h-full">
+              <rect width="800" height="200" fill="#292524" />
+              <circle cx="140" cy="45" r="40" fill="#57534e" opacity="0.55" />
+              <circle cx="210" cy="38" r="48" fill="#44403c" opacity="0.65" />
+              <rect x="75" y="85" width="80" height="75" fill="#1c1917" />
+              <rect x="95" y="50" width="16" height="35" fill="#44403c" />
+              <path d="M340 160 L340 105 M340 125 L320 110 M340 120 L360 102" stroke="#78350f" stroke-width="5" fill="none" />
+              <rect x="0" y="158" width="800" height="42" fill="#451a03" />
+              <circle cx="240" cy="175" r="7" fill="#f43f5e" />
+              <rect x="310" y="170" width="16" height="9" rx="2" fill="#38bdf8" />
+              <circle cx="490" cy="178" r="8" fill="#f59e0b" />
+              <text x="40" y="140" fill="#fca5a5" font-size="18" font-weight="bold">⚠️ دخان مصانع • مياه ملوثة • نفايات</text>
+            </svg>
+          </div>
+
+          <!-- Right Clipped Layer: Clean Thriving Environment -->
+          <div id="ba-clean" class="ba-top-layer">
+            <svg viewBox="0 0 800 200" preserveAspectRatio="none" class="w-full h-full">
+              <rect width="800" height="200" fill="#064E3B" />
+              <circle cx="680" cy="45" r="24" fill="#fde047" />
+              <line x1="560" y1="158" x2="560" y2="85" stroke="#ffffff" stroke-width="4" />
+              <path d="M560 85 L538 68 M560 85 L582 68 M560 85 L560 112" stroke="#06B6D4" stroke-width="3" />
+              <rect x="430" y="122" width="10" height="36" fill="#78350f" />
+              <circle cx="435" cy="108" r="26" fill="#10B981" />
+              <rect x="0" y="158" width="800" height="42" fill="#06B6D4" />
+              <text x="760" y="140" text-anchor="end" fill="#a7f3d0" font-size="18" font-weight="bold">🌿 هواء نقي • طاقة نظيفة • مياه صافية</text>
+            </svg>
+          </div>
+
+          <!-- Draggable Handle -->
+          <div id="ba-bar" class="ba-divider flex items-center justify-center">
+            <div class="w-9 h-9 rounded-full bg-cyan-500 text-navy-950 font-black flex items-center justify-center shadow-lg border-2 border-white text-sm">
+              ⇄
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- السبورة 2: من التلوث إلى الحلول (لكل مشكلة حل)                      -->
+    <!-- =================================================================== -->
+    <section id="board-2" class="whiteboard-section space-y-5">
+      <!-- Header -->
+      <div class="eco-panel rounded-2xl p-4 sm:p-5 border-r-4 border-r-emerald-400 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold mb-1.5">
+            السبورة ٢ • لكل مشكلة حل
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black text-white">من التلوث إلى الحلول: حوّل المدينة إلى مدينة مستدامة</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">افرز النفايات في حاوياتها الصحيحة وفعّل الحلول العملية الثمانية لمشاهدة المدينة تتحول تدريجياً إلى مدينة خضراء نقية.</p>
+        </div>
+
+        <!-- City Health Meter -->
+        <div class="w-full md:w-64 bg-navy-950 p-3.5 rounded-xl border border-emerald-500/35">
+          <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+            <span class="text-emerald-300">صحة المدينة واستدامتها</span>
+            <span id="city-health-pct" class="text-base font-black text-cyan-300">0%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+            <div id="city-health-bar" class="h-full bg-gradient-to-l from-emerald-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="city-health-label" class="text-[11px] text-rose-400 font-bold mt-1.5">المدينة ملوثة وتحتاج لتدخلك!</div>
+        </div>
+      </div>
+
+      <!-- Top Grid: 2.5D Transforming Vector City + Interactive Waste Sorting -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- 2.5D Transforming Cityscape SVG (6 cols) -->
+        <div class="lg:col-span-6 eco-panel rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs sm:text-sm font-bold text-emerald-300">🏙️ مشهد المدينة التفاعلي (يتغير مع كل حل)</span>
+            <button onclick="resetBoard2()" class="min-h-[36px] px-3 py-1 rounded-lg bg-navy-800 hover:bg-navy-700 border border-slate-600 text-xs text-slate-200 font-bold">
+              إعادة الضبط ↺
+            </button>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-cyan-500/25 bg-navy-950">
+            <svg viewBox="0 0 500 260" class="w-full h-auto block">
+              <!-- Sky Background (transitions from smog gray to clean cyan-emerald) -->
+              <rect id="city-sky" width="500" height="205" fill="#292524" style="transition: fill 0.5s ease;" />
+
+              <!-- Sun (appears as city cleans up) -->
+              <circle id="city-sun" cx="430" cy="48" r="22" fill="#fde047" opacity="0.15" style="transition: opacity 0.5s ease;" />
+
+              <!-- Smog Clouds (fade out as city cleans up) -->
+              <g id="city-smog" opacity="0.85" style="transition: opacity 0.5s ease;">
+                <circle cx="110" cy="52" r="28" fill="#57534e" />
+                <circle cx="145" cy="46" r="34" fill="#44403c" />
+                <circle cx="290" cy="55" r="30" fill="#57534e" />
+                <circle cx="330" cy="48" r="25" fill="#44403c" />
+              </g>
+
+              <!-- Wind Turbines (appear with clean energy) -->
+              <g id="city-turbines" opacity="0" style="transition: opacity 0.5s ease;">
+                <line x1="70" y1="185" x2="70" y2="105" stroke="#ffffff" stroke-width="3" />
+                <g class="animate-turbine">
+                  <line x1="70" y1="105" x2="50" y2="90" stroke="#06B6D4" stroke-width="2.5" />
+                  <line x1="70" y1="105" x2="90" y2="90" stroke="#06B6D4" stroke-width="2.5" />
+                  <line x1="70" y1="105" x2="70" y2="130" stroke="#06B6D4" stroke-width="2.5" />
+                </g>
+                <line x1="435" y1="185" x2="435" y2="112" stroke="#ffffff" stroke-width="3" />
+                <g class="animate-turbine">
+                  <line x1="435" y1="112" x2="417" y2="98" stroke="#06B6D4" stroke-width="2.5" />
+                  <line x1="435" y1="112" x2="453" y2="98" stroke="#06B6D4" stroke-width="2.5" />
+                  <line x1="435" y1="112" x2="435" y2="135" stroke="#06B6D4" stroke-width="2.5" />
+                </g>
+              </g>
+
+              <!-- City Buildings -->
+              <g>
+                <rect x="115" y="110" width="52" height="75" rx="4" fill="#334155" />
+                <rect x="180" y="85" width="60" height="100" rx="4" fill="#1e293b" />
+                <rect x="255" y="98" width="56" height="87" rx="4" fill="#334155" />
+                <rect x="325" y="118" width="50" height="67" rx="4" fill="#1e293b" />
+                <!-- Solar Panels on Roofs (glow when active) -->
+                <g id="city-solar" opacity="0" style="transition: opacity 0.5s ease;">
+                  <rect x="118" y="104" width="46" height="6" rx="2" fill="#06B6D4" />
+                  <rect x="184" y="79" width="52" height="6" rx="2" fill="#10B981" />
+                  <rect x="258" y="92" width="50" height="6" rx="2" fill="#06B6D4" />
+                </g>
+              </g>
+
+              <!-- Ground / Park Strip -->
+              <rect id="city-ground" x="0" y="185" width="500" height="25" fill="#44403c" style="transition: fill 0.5s ease;" />
+
+              <!-- Lush Trees (grow as progress increases) -->
+              <g id="city-trees" opacity="0" style="transition: opacity 0.5s ease;">
+                <circle cx="100" cy="172" r="15" fill="#10B981" />
+                <circle cx="172" cy="174" r="13" fill="#34d399" />
+                <circle cx="248" cy="172" r="15" fill="#10B981" />
+                <circle cx="318" cy="174" r="13" fill="#34d399" />
+                <circle cx="395" cy="170" r="16" fill="#10B981" />
+              </g>
+
+              <!-- River Strip (transitions from brown polluted to clean cyan) -->
+              <rect id="city-river" x="0" y="210" width="500" height="50" fill="#451a03" style="transition: fill 0.5s ease;" />
+
+              <!-- Floating Trash in River (disappears as sorted) -->
+              <g id="city-trash" opacity="1" style="transition: opacity 0.4s ease;">
+                <circle cx="130" cy="230" r="6" fill="#f43f5e" />
+                <rect x="220" y="226" width="15" height="8" rx="2" fill="#fbbf24" />
+                <circle cx="340" cy="234" r="6" fill="#e2e8f0" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 mt-3 text-center text-xs">
+            <div class="bg-navy-950 p-2 rounded-xl border border-slate-800">
+              <div class="text-slate-400 text-[11px]">الهواء</div>
+              <div id="stat-air" class="font-bold text-rose-400 mt-0.5">دخان كثيف</div>
+            </div>
+            <div class="bg-navy-950 p-2 rounded-xl border border-slate-800">
+              <div class="text-slate-400 text-[11px]">المياه</div>
+              <div id="stat-water" class="font-bold text-amber-400 mt-0.5">ملوثة</div>
+            </div>
+            <div class="bg-navy-950 p-2 rounded-xl border border-slate-800">
+              <div class="text-slate-400 text-[11px]">الطاقة</div>
+              <div id="stat-energy" class="font-bold text-slate-400 mt-0.5">تقليدية</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drag & Drop OR Tap Waste Sorting Game (6 cols) -->
+        <div class="lg:col-span-6 eco-panel rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-base font-black text-white">♻️ لعبة فرز النفايات الذكية</h3>
+              <span id="sort-score-badge" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold">
+                تم فرز: 0 / 6
+              </span>
+            </div>
+            <p class="text-xs text-slate-300 mb-3">اسحب العنصر إلى الحاوية الصحيحة أو <strong class="text-cyan-300">انقر على العنصر ثم انقر على الحاوية</strong>.</p>
+
+            <!-- Waste Items Tray -->
+            <div id="waste-tray" class="min-h-[104px] rounded-xl bg-navy-950 border border-dashed border-cyan-500/35 p-3 flex flex-wrap items-center justify-center gap-2.5 mb-3"></div>
+
+            <!-- 4 Recycling Bins -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" onclick="tapBin('plastic')" ondragover="onBinDragOver(event)" ondragleave="onBinDragLeave(event)" ondrop="onBinDrop(event, 'plastic')"
+                      class="bin-box rounded-xl p-2.5 bg-amber-500/15 border-2 border-amber-400/50 flex flex-col items-center justify-center text-center">
+                <span class="text-2xl">🧴</span>
+                <span class="text-xs font-black text-amber-300 mt-1">بلاستيك</span>
+              </button>
+
+              <button type="button" onclick="tapBin('paper')" ondragover="onBinDragOver(event)" ondragleave="onBinDragLeave(event)" ondrop="onBinDrop(event, 'paper')"
+                      class="bin-box rounded-xl p-2.5 bg-sky-500/15 border-2 border-sky-400/50 flex flex-col items-center justify-center text-center">
+                <span class="text-2xl">📰</span>
+                <span class="text-xs font-black text-sky-300 mt-1">ورق وكرتون</span>
+              </button>
+
+              <button type="button" onclick="tapBin('glass')" ondragover="onBinDragOver(event)" ondragleave="onBinDragLeave(event)" ondrop="onBinDrop(event, 'glass')"
+                      class="bin-box rounded-xl p-2.5 bg-emerald-500/15 border-2 border-emerald-400/50 flex flex-col items-center justify-center text-center">
+                <span class="text-2xl">🫙</span>
+                <span class="text-xs font-black text-emerald-300 mt-1">زجاج</span>
+              </button>
+
+              <button type="button" onclick="tapBin('metal')" ondragover="onBinDragOver(event)" ondragleave="onBinDragLeave(event)" ondrop="onBinDrop(event, 'metal')"
+                      class="bin-box rounded-xl p-2.5 bg-purple-500/15 border-2 border-purple-400/50 flex flex-col items-center justify-center text-center">
+                <span class="text-2xl">🥫</span>
+                <span class="text-xs font-black text-purple-300 mt-1">معادن</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Instant Educational Feedback -->
+          <div id="sort-feedback" class="mt-3 p-3 rounded-xl bg-navy-950 border border-cyan-500/30 text-xs text-cyan-200 flex items-center gap-2.5">
+            <span class="text-xl shrink-0">💡</span>
+            <span id="sort-feedback-msg">اختر أي قطعة نفايات وافرزها في حاويتها المناسبة لتنظيف المدينة!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom: 8 Clickable Practical Solutions -->
+      <div class="eco-panel rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-black text-white">🔗 الحلول العملية الثمانية (اضغط لتفعيل كل حل)</h3>
+            <p class="text-xs text-slate-300">كل حل تفعّله يعالج مشكلة بيئية ويضيف عناصر خضراء للمدينة.</p>
+          </div>
+          <button onclick="enableAllSolutions()" class="min-h-[40px] px-4 py-1.5 rounded-xl bg-gradient-to-l from-emerald-500 to-cyan-500 text-navy-950 font-black text-xs shadow self-start sm:self-center">
+            تفعيل جميع الحلول ✨
+          </button>
+        </div>
+
+        <div id="solutions-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- السبورة 3: قوة الذكاء الاصطناعي (كيف يحارب الذكاء الاصطناعي التلوث)  -->
+    <!-- =================================================================== -->
+    <section id="board-3" class="whiteboard-section space-y-5">
+      <!-- Header + Mandatory Scientific Disclaimer -->
+      <div class="eco-panel rounded-2xl p-4 sm:p-5 border-r-4 border-r-cyan-400 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold mb-1.5">
+              السبورة ٣ • كيف يحارب الذكاء الاصطناعي التلوث؟
+            </span>
+            <h2 class="text-xl sm:text-2xl font-black text-white">قوة الذكاء الاصطناعي في حماية البيئة</h2>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-navy-950 border border-cyan-500/30 text-cyan-300 text-xs font-bold self-start sm:self-center">
+            🧠 رؤية حاسوبية • تحليل بيانات • تنبؤ ذكي
+          </span>
+        </div>
+
+        <!-- Scientific Realism Highlight -->
+        <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-center gap-2.5 text-amber-200 text-xs sm:text-sm font-bold">
+          <span class="text-xl shrink-0">⚖️</span>
+          <p>
+            <strong class="text-amber-300">تنبيه علمي مهم:</strong> الذكاء الاصطناعي أداة ذكية تدعم قرارات الإنسان والأنظمة البيئية، ولا يقضي على التلوث تلقائياً بمفرده دون وعي وعمل بشري.
+          </p>
+        </div>
+      </div>
+
+      <!-- AI Neural Hub SVG + 8 AI Roles -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Futuristic AI Neural Hub (5 cols) -->
+        <div class="lg:col-span-5 eco-panel rounded-2xl p-4 flex flex-col justify-between">
+          <div class="text-xs font-bold text-cyan-300 mb-2">🧠 الشبكة العصبية البيئية للذكاء الاصطناعي</div>
+          
+          <div class="rounded-2xl bg-navy-950 border border-cyan-500/25 p-2 flex items-center justify-center">
+            <svg viewBox="0 0 360 250" class="w-full max-w-[360px] h-auto">
+              <!-- Animated Data Streams from AI Core (180,125) to 4 Systems -->
+              <line x1="180" y1="125" x2="68" y2="52" stroke="#06B6D4" stroke-width="2" class="flow-dash" />
+              <line x1="180" y1="125" x2="292" y2="52" stroke="#10B981" stroke-width="2" class="flow-dash" />
+              <line x1="180" y1="125" x2="68" y2="198" stroke="#38bdf8" stroke-width="2" class="flow-dash" />
+              <line x1="180" y1="125" x2="292" y2="198" stroke="#34d399" stroke-width="2" class="flow-dash" />
+
+              <!-- Outer Rotating Tech Rings -->
+              <circle cx="180" cy="125" r="54" fill="none" stroke="#06B6D4" stroke-width="1.2" stroke-dasharray="6 4" class="animate-spin-slow" />
+              <circle cx="180" cy="125" r="42" fill="none" stroke="#10B981" stroke-width="1.5" stroke-dasharray="10 5" class="animate-spin-rev" />
+
+              <!-- Central AI Brain Core -->
+              <circle cx="180" cy="125" r="32" fill="#064E3B" stroke="#06B6D4" stroke-width="2.5" />
+              <text x="180" y="122" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">AI CORE</text>
+              <text x="180" y="137" text-anchor="middle" fill="#67e8f9" font-size="9" font-weight="bold">نواة الذكاء</text>
+
+              <!-- 4 Connected Environmental Nodes -->
+              <g transform="translate(20, 22)">
+                <rect width="96" height="46" rx="10" fill="#0F172A" stroke="#06B6D4" stroke-width="1.5" />
+                <text x="48" y="21" text-anchor="middle" font-size="14">🌍</text>
+                <text x="48" y="38" text-anchor="middle" fill="#bae6fd" font-size="10" font-weight="bold">كوكب الأرض</text>
+              </g>
+
+              <g transform="translate(244, 22)">
+                <rect width="96" height="46" rx="10" fill="#0F172A" stroke="#10B981" stroke-width="1.5" />
+                <text x="48" y="21" text-anchor="middle" font-size="14">♻️</text>
+                <text x="48" y="38" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="bold">الفرز الذكي</text>
+              </g>
+
+              <g transform="translate(20, 182)">
+                <rect width="96" height="46" rx="10" fill="#0F172A" stroke="#38bdf8" stroke-width="1.5" />
+                <text x="48" y="21" text-anchor="middle" font-size="14">🏙️</text>
+                <text x="48" y="38" text-anchor="middle" fill="#bae6fd" font-size="10" font-weight="bold">المدن الذكية</text>
+              </g>
+
+              <g transform="translate(244, 182)">
+                <rect width="96" height="46" rx="10" fill="#0F172A" stroke="#34d399" stroke-width="1.5" />
+                <text x="48" y="21" text-anchor="middle" font-size="14">📡</text>
+                <text x="48" y="38" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="bold">شبكات الرصد</text>
+              </g>
+            </svg>
+          </div>
+
+          <p class="text-[11px] text-slate-300 mt-2.5 text-center">
+            يربط الذكاء الاصطناعي بيانات المستشعرات والكاميرات لمساعدة الخبراء والمجتمع في اتخاذ قرارات أسرع وأدق.
+          </p>
+        </div>
+
+        <!-- 8 AI Roles Selector & Details (7 cols) -->
+        <div class="lg:col-span-7 eco-panel rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="text-xs font-bold text-emerald-300 mb-2">اختر دوراً من أدوار الذكاء الاصطناعي الثمانية:</div>
+            <div id="ai-roles-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+
+          <div class="bg-navy-950 rounded-xl p-3.5 border border-cyan-500/35 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="ai-role-title" class="text-sm sm:text-base font-black text-cyan-300">التعرف على النفايات بالصور</h3>
+              <span id="ai-role-badge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">رؤية حاسوبية</span>
+            </div>
+            <p id="ai-role-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            <div class="p-2.5 rounded-lg bg-emerald-950/60 border border-emerald-500/30 text-xs text-emerald-200">
+              <strong>🤝 تكامل الإنسان والذكاء الاصطناعي:</strong> <span id="ai-role-human"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Camera Vision Pipeline + Traditional vs AI Toggle -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- 4-Step Animated AI Camera & Decision Flow (7 cols) -->
+        <div class="lg:col-span-7 eco-panel rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-white">📸 محاكاة تحليل الكاميرا وتدفق قرار الذكاء الاصطناعي</h3>
+              <p class="text-[11px] text-slate-300">اختر عينة لمشاهدة مراحل التحليل الأربع:</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="selectCameraSample(0)" id="cam-btn-0" class="min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-navy-950">زجاجة PET</button>
+              <button onclick="selectCameraSample(1)" id="cam-btn-1" class="min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold bg-navy-800 text-slate-200 border border-cyan-500/30">علبة ألومنيوم</button>
+              <button onclick="selectCameraSample(2)" id="cam-btn-2" class="min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold bg-navy-800 text-slate-200 border border-cyan-500/30">تلوث هواء</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <!-- Viewfinder -->
+            <div class="sm:col-span-4 relative h-36 rounded-xl bg-navy-950 border-2 border-cyan-500/40 flex flex-col items-center justify-center p-2 overflow-hidden">
+              <div class="laser-line"></div>
+              <span id="cam-emoji" class="text-4xl mb-1">🧴</span>
+              <span id="cam-tag" class="text-[11px] font-black text-emerald-300 text-center">بلاستيك PET (98.5%)</span>
+            </div>
+
+            <!-- 4-Step Pipeline -->
+            <div class="sm:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-navy-950 border border-cyan-500/25">
+                <div class="font-black text-cyan-300">١. التقاط الصورة / البيانات</div>
+                <div id="flow-1" class="text-[11px] text-slate-300 mt-0.5"></div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-navy-950 border border-emerald-500/25">
+                <div class="font-black text-emerald-300">٢. الرؤية الحاسوبية والتحليل</div>
+                <div id="flow-2" class="text-[11px] text-slate-300 mt-0.5"></div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-navy-950 border border-amber-500/25">
+                <div class="font-black text-amber-300">٣. التنبؤ وتحسين المسار</div>
+                <div id="flow-3" class="text-[11px] text-slate-300 mt-0.5"></div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-400/40">
+                <div class="font-black text-white">٤. دعم القرار البيئي</div>
+                <div id="flow-4" class="text-[11px] text-emerald-200 mt-0.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Comparison Toggle: Traditional vs AI-Assisted (5 cols) -->
+        <div class="lg:col-span-5 eco-panel rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm sm:text-base font-black text-white mb-2.5">📊 مقارنة أساليب إدارة النفايات</h3>
+            <div class="grid grid-cols-2 gap-1.5 bg-navy-950 p-1 rounded-xl border border-slate-800 mb-3">
+              <button onclick="setCompareMode('ai')" id="cmp-ai-btn" class="min-h-[38px] py-1.5 rounded-lg text-xs font-black bg-emerald-500 text-navy-950 transition">
+                ✅ المدعومة بالذكاء الاصطناعي
+              </button>
+              <button onclick="setCompareMode('trad')" id="cmp-trad-btn" class="min-h-[38px] py-1.5 rounded-lg text-xs font-bold text-slate-300 transition">
+                ❌ الإدارة التقليدية
+              </button>
+            </div>
+
+            <div id="compare-content" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- السبورة 4: EcoMind AI – الحل البيئي الذكي (تعرف على ابتكارنا)       -->
+    <!-- =================================================================== -->
+    <section id="board-4" class="whiteboard-section space-y-5">
+      <!-- Header -->
+      <div class="eco-panel rounded-2xl p-4 sm:p-5 border-r-4 border-r-emerald-400 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold mb-1.5">
+            السبورة ٤ • تعرّف على ابتكارنا
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black text-white">EcoMind AI – مركز التحكم البيئي الذكي</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">ابتكار يجمع بين <strong class="text-cyan-300">الماسح البيئي (Eco Scanner)</strong> و<strong class="text-emerald-300">المساعد البيئي الذكي</strong> لتحويل النفايات إلى فرص مستدامة.</p>
+        </div>
+        <div class="px-3.5 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-xs font-bold self-start md:self-center">
+          ℹ️ محاكاة تفاعلية توضيحية لآلية عمل التطبيق
+        </div>
+      </div>
+
+      <!-- Control Center Grid: Mascot + Eco Scanner + AI Assistant -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Left: Expressive Animated SVG Eco-Robot Mascot (3 cols) -->
+        <div class="lg:col-span-3 eco-panel rounded-2xl p-4 flex flex-col items-center justify-between text-center">
+          <div class="w-full flex items-center justify-between text-xs">
+            <span class="font-bold text-cyan-300">🤖 مساعد EcoMind</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">نشط</span>
+          </div>
+
+          <!-- Lightweight Animated SVG Robot -->
+          <div class="my-2 animate-float">
+            <svg viewBox="0 0 180 200" class="w-36 h-40 mx-auto">
+              <!-- Glow Base -->
+              <ellipse cx="90" cy="185" rx="48" ry="10" fill="#06B6D4" opacity="0.25" />
+              <!-- Leaf Antenna -->
+              <line x1="90" y1="38" x2="90" y2="18" stroke="#10B981" stroke-width="4" stroke-linecap="round" />
+              <path d="M90 18 Q108 6 112 20 Q98 26 90 18 Z" fill="#10B981" />
+              <path d="M90 22 Q72 10 68 24 Q82 30 90 22 Z" fill="#34d399" />
+              <!-- Head -->
+              <rect x="44" y="38" width="92" height="62" rx="18" fill="#FFFFFF" stroke="#06B6D4" stroke-width="3" />
+              <!-- Digital Visor -->
+              <rect x="54" y="50" width="72" height="36" rx="10" fill="#071318" />
+              <!-- Glowing Cyan Eyes -->
+              <circle cx="74" cy="68" r="7" fill="#06B6D4" />
+              <circle cx="106" cy="68" r="7" fill="#06B6D4" />
+              <!-- Friendly Smile -->
+              <path d="M82 77 Q90 83 98 77" stroke="#10B981" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <!-- Body -->
+              <rect x="52" y="106" width="76" height="62" rx="16" fill="#064E3B" stroke="#10B981" stroke-width="2.5" />
+              <!-- Recycling Emblem on Chest -->
+              <circle cx="90" cy="137" r="16" fill="#071318" stroke="#06B6D4" stroke-width="2" />
+              <text x="90" y="142" text-anchor="middle" fill="#10B981" font-size="14" font-weight="bold">♻️</text>
+              <!-- Arms -->
+              <rect x="30" y="114" width="16" height="40" rx="8" fill="#cbd5e1" />
+              <rect x="134" y="114" width="16" height="40" rx="8" fill="#cbd5e1" />
+            </svg>
+          </div>
+
+          <p class="text-xs text-slate-200 bg-navy-950 p-2.5 rounded-xl border border-emerald-500/30 leading-relaxed">
+            "أهلاً بك! اختر غرضاً لمسحه ضوئياً أو اسألني كيف تمنح النفايات حياة ثانية مفيدة."
+          </p>
+        </div>
+
+        <!-- Middle: Feature 1 - ECO SCANNER Simulator (5 cols) -->
+        <div class="lg:col-span-5 eco-panel rounded-2xl p-4 border-t-4 border-t-cyan-400 flex flex-col justify-between space-y-3">
+          <div>
+            <h3 class="text-base font-black text-white flex items-center gap-2">
+              <span>📷</span> ١. الماسح البيئي (Eco Scanner)
+            </h3>
+            <p class="text-xs text-slate-300 mt-0.5 mb-2.5">اضغط على أي غرض مهمل لمحاكاة مسحه واكتشاف طرق تدويره وإعادة استخدامه:</p>
+
+            <!-- 4 Waste Item Buttons -->
+            <div id="scanner-items-grid" class="grid grid-cols-4 gap-2 mb-3"></div>
+
+            <!-- Laser Scan Box -->
+            <div class="relative rounded-xl bg-navy-950 border border-cyan-500/40 p-3 text-center overflow-hidden mb-3">
+              <div class="laser-line"></div>
+              <div id="sc-emoji" class="text-4xl mb-1">🧴</div>
+              <div id="sc-title" class="text-sm font-black text-cyan-300">زجاجة مياه بلاستيكية</div>
+              <div id="sc-mat" class="text-[11px] text-emerald-300 font-bold">المادة: بلاستيك PET قابل للتدوير</div>
+            </div>
+
+            <!-- Recycling & Step-by-Step Upcycling Project -->
+            <div class="space-y-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-navy-950 border border-emerald-500/30">
+                <div class="font-black text-emerald-300 mb-0.5">♻️ نصيحة التدوير:</div>
+                <p id="sc-recycle" class="text-slate-200 leading-relaxed"></p
